@@ -44,6 +44,8 @@ export class CursorManager {
     _startWatch() {
         this._tracker?.destroy();
         this._tracker = new PointerTracker((x, y) => this._onMove(x, y), this._interval());
+        const [x, y] = global.get_pointer();
+        this._onMove(x, y);
     }
 
     _onSettings() {
@@ -60,6 +62,9 @@ export class CursorManager {
             this._state.pointer = null;
             this._state.points = [];
             this._state.ripples = [];
+        } else if (this._state.pointer && !this._insideEnabledMonitor(this._state.pointer.x, this._state.pointer.y)) {
+            this._state.pointer = null;
+            this._state.points = [];
         }
         this._overlay.draw();
     }

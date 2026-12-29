@@ -31,7 +31,7 @@ On Wayland, do not use Alt+F2 then `r` to restart GNOME Shell.
 
 ## Configure
 
-The preferences window has General, Cursor Highlight, Mouse Trail, Click Effects, Presets, and About pages. Changes persist in GSettings and apply immediately to the running extension. The preview draws local effects while the global effects are disabled; when enabled, the Shell overlay provides the visual preview over the preferences window.
+The preferences window has General, Cursor Highlight, Mouse Trail, Click Effects, Presets, and About pages. Changes persist in GSettings and apply immediately to the running extension. Monitor coverage can include all monitors or only the primary monitor. The preview draws local effects while the global effects are disabled; when enabled, the Shell overlay provides the visual preview over the preferences window.
 
 Default shortcuts are Super+Shift+C (all effects), Super+Shift+H (highlight), Super+Shift+T (trail), and Super+Shift+P (preferences). Change or clear them on the General page. A shortcut already used by the desktop can fail registration; check the GNOME Shell journal if it does not work.
 
@@ -50,7 +50,7 @@ GNOME Shell's stage receives mouse button events over its own UI, but Wayland cl
 ./scripts/package.sh
 ```
 
-The package script produces `dist/cursorfx@local.zip` for GNOME Extensions and `dist/cursorfx-linux-1.0.0.tar.gz` for a source release. The ZIP contains compiled GSettings schemas. CI runs syntax, schema, and renderer tests and builds both artifacts.
+The package script produces `dist/cursorfx@local.zip` for GNOME Extensions and `dist/cursorfx-linux-1.0.0.tar.gz` for a source release. The ZIP contains compiled GSettings schemas. CI runs syntax, schema, GSettings, renderer, and preset validation tests and builds both artifacts. A version tag triggers the GitHub release workflow.
 
 ## Debug
 

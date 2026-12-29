@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin zip
+      - run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin gjs zip
       - run: CURSORFX_VERSION="${GITHUB_REF_NAME#v}" ./scripts/package.sh
       - run: gh release create "$GITHUB_REF_NAME" dist/cursorfx@local.zip "dist/cursorfx-linux-${GITHUB_REF_NAME#v}.tar.gz" --generate-notes
         env:

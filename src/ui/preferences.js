@@ -91,6 +91,10 @@ function notice(window, Adw, title, body) {
     dialog.present(window);
 }
 
+function validPresetName(name) {
+    return name.length > 0 && name.length <= 60 && !['__proto__', 'constructor', 'prototype'].includes(name);
+}
+
 export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, extensionPath = '.') {
     window.set_title('CursorFX Linux');
     window.set_default_size(880, 760);
@@ -221,8 +225,10 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
             const row = new Adw.ActionRow({title: name});
             for (const [label, callback] of [['Apply', () => apply(settings, values)], ['Rename', () => {
                 const target = nameRow.text.trim();
-                if (!target || target.length > 60) { notice(window, Adw, 'Invalid name', 'Enter a name of 1–60 characters.'); return; }
-                const presets = loadCustom(); delete presets[name]; presets[target] = values;
+                if (!validPresetName(target)) { notice(window, Adw, 'Invalid name', 'Enter a name of 1–60 characters.'); return; }
+                const presets = loadCustom();
+                if (target !== name && Object.hasOwn(presets, target)) { notice(window, Adw, 'Name already used', 'Choose a different preset name.'); return; }
+                delete presets[name]; presets[target] = values;
                 settings.set_string('custom-presets', JSON.stringify(presets));
             }], ['Delete', () => { const presets = loadCustom(); delete presets[name]; settings.set_string('custom-presets', JSON.stringify(presets)); }]]) {
                 const button = new Gtk.Button({label, valign: Gtk.Align.CENTER});
@@ -235,8 +241,10 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
     };
     save.connect('clicked', () => {
         const name = nameRow.text.trim();
-        if (!name || name.length > 60) { notice(window, Adw, 'Invalid name', 'Enter a name of 1–60 characters.'); return; }
-        const values = loadCustom(); values[name] = current(settings);
+        if (!validPresetName(name)) { notice(window, Adw, 'Invalid name', 'Enter a name of 1–60 characters.'); return; }
+        const values = loadCustom();
+        if (Object.hasOwn(values, name)) { notice(window, Adw, 'Name already used', 'Choose a different preset name.'); return; }
+        values[name] = current(settings);
         settings.set_string('custom-presets', JSON.stringify(values));
     });
     const customId = settings.connect('changed::custom-presets', refresh);
@@ -250,6 +258,8 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
     open.connect('clicked', () => new Gtk.FileDialog().open(window, null, (dialog, result) => {
         try {
             const file = dialog.open_finish(result);
+            if (file.query_info('standard::size', Gio.FileQueryInfoFlags.NONE, null).get_size() > 65536)
+                throw new Error('File is too large');
             const [ok, bytes] = file.load_contents(null);
             if (!ok || bytes.length > 65536) throw new Error('File is too large');
             apply(settings, validatePreset(settings, JSON.parse(new TextDecoder().decode(bytes))));

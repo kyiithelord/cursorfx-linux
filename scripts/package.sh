@@ -13,5 +13,5 @@ cp -r src assets "$STAGING/"
 cp schemas/*.xml "$STAGING/schemas/"
 glib-compile-schemas --strict "$STAGING/schemas"
 (cd "$STAGING" && zip -qr "$ROOT_DIR/dist/cursorfx@local.zip" .)
-tar --exclude='./dist' --exclude='./.git' --exclude='./.agents' --exclude='./.aws' --exclude='./.codex' -czf "dist/cursorfx-linux-$VERSION.tar.gz" .
+tar --exclude='./dist' --exclude='./.git' --exclude='./.agents' --exclude='./.aws' --exclude='./.codex' --exclude='./schemas/gschemas.compiled' -czf "dist/cursorfx-linux-$VERSION.tar.gz" .
 echo "Created dist/cursorfx@local.zip and dist/cursorfx-linux-$VERSION.tar.gz"

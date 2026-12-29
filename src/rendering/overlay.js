@@ -18,6 +18,7 @@ export class Overlay {
         });
         Main.uiGroup.add_child(this._area);
         this._sizeId = global.stage.connect('notify::allocation', () => this.resize());
+        this._monitorId = Main.layoutManager.connect('monitors-changed', () => this.resize());
     }
 
     resize() {
@@ -31,6 +32,7 @@ export class Overlay {
 
     destroy() {
         global.stage.disconnect(this._sizeId);
+        Main.layoutManager.disconnect(this._monitorId);
         this._area.destroy();
         this._area = null;
     }

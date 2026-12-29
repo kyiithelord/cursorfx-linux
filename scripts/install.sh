@@ -10,6 +10,11 @@ if [[ ! -r /etc/os-release ]]; then
 fi
 source /etc/os-release
 echo "Detected: ${PRETTY_NAME:-$ID}; session: ${XDG_SESSION_TYPE:-unknown}"
+ARCH="$(uname -m)"
+echo "Architecture: $ARCH"
+if [[ "$ARCH" != x86_64 ]]; then
+    echo 'Warning: only x86_64 has been targeted for this release.' >&2
+fi
 for command_name in gnome-shell gnome-extensions gjs glib-compile-schemas; do
     command -v "$command_name" >/dev/null || { echo "Missing dependency: $command_name" >&2; exit 1; }
 done

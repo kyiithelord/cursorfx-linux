@@ -8,10 +8,12 @@ Target: Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Wayland, x86_64.
 
 - Local environment reports GNOME Shell 50.1 and Wayland.
 - GTK4 and Libadwaita GJS bindings load.
+- The installed GNOME Shell 50.1 `pointerWatcher.js` uses `global.get_pointer()`; the installed Shell typelib exposes that method. Its `addWatch()` callback supplies coordinates only when they change and pauses polling after user idle.
 - All JavaScript files pass Node syntax checking.
 - GSettings schema passes strict compilation.
 - Shell scripts pass `bash -n`; metadata parses as JSON.
 - Renderer unit tests pass for color parsing, visible effects, and expiry.
+- GSettings defaults, writes, reads, and reset pass with an isolated memory backend; preset validation tests reject unknown keys and out-of-range values.
 - The actual GTK4/Libadwaita preferences window opened and closed on this desktop in a GJS smoke test after a GNOME 50 GTK CSS API adjustment.
 - Both release archives were generated.
 
