@@ -62,7 +62,7 @@ function apply(settings, values) {
     settings.apply();
 }
 
-function validate(settings, data) {
+export function validatePreset(settings, data) {
     if (!data || typeof data !== 'object' || Array.isArray(data) || data.format !== 'cursorfx-preset-v1' || !data.settings || typeof data.settings !== 'object')
         throw new Error('Invalid CursorFX preset format');
     const values = data.settings;
@@ -79,6 +79,8 @@ function validate(settings, data) {
             throw new Error(`Out of range: ${key}`);
         if (key === 'performance-mode' && !['power-saving', 'balanced', 'high-performance'].includes(value))
             throw new Error('Invalid performance mode');
+        if (key === 'monitor-mode' && !['all', 'primary'].includes(value))
+            throw new Error('Invalid monitor mode');
     }
     return values;
 }
@@ -89,11 +91,12 @@ function notice(window, Adw, title, body) {
     dialog.present(window);
 }
 
-export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
+export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, extensionPath = '.') {
     window.set_title('CursorFX Linux');
     window.set_default_size(880, 760);
     const css = new Gtk.CssProvider();
     const cssText = `
+      window { background: #121212; }
       .cursorfx-preview { background: #242424; border: 1px solid #393939; border-radius: 16px; padding: 20px; }
       .cursorfx-code { color: #9cdcfe; font-family: monospace; font-size: 14px; }
       .cursorfx-hint { color: #a0a0a0; font-size: 12px; }
@@ -105,21 +108,40 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
     style.color_scheme = Adw.ColorScheme.FORCE_DARK;
 
     const general = page(window, Adw, 'General', 'preferences-system-symbolic');
+    const header = group(general, Adw, 'CursorFX Linux');
+    const identity = new Gtk.Box({spacing: 16, margin_top: 8, margin_bottom: 8, valign: Gtk.Align.CENTER});
+    const icon = new Gtk.Image({file: `${extensionPath}/assets/icon.svg`, pixel_size: 48});
+    const identityText = new Gtk.Label({label: 'CursorFX Linux  ·  Native cursor effects for GNOME', xalign: 0, hexpand: true});
+    identity.append(icon); identity.append(identityText); header.add(identity);
     const previewGroup = group(general, Adw, 'Live preview');
     const preview = makePreview(Gtk, GLib, settings);
     previewGroup.add(preview.box);
     const generalGroup = group(general, Adw, 'Desktop effects');
     toggle(generalGroup, Adw, Gio, settings, 'Enable CursorFX', 'enabled', 'Show effects throughout the desktop');
-    const status = new Adw.ActionRow({title: 'Extension status', subtitle: 'Installed in GNOME Shell when this window opens through Extensions'});
+    const status = new Adw.ActionRow({title: 'Extension status', subtitle: 'Checking GNOME Shell…'});
     status.add_suffix(new Gtk.Image({icon_name: 'emblem-ok-symbolic'}));
     generalGroup.add(status);
+    Gio.DBus.session.call('org.gnome.Shell.Extensions', '/org/gnome/Shell/Extensions', 'org.gnome.Shell.Extensions', 'GetExtensionInfo', new GLib.Variant('(s)', ['cursorfx@local']), new GLib.VariantType('(a{sv})'), Gio.DBusCallFlags.NONE, -1, null, (bus, result) => {
+        try {
+            const info = bus.call_finish(result).get_child_value(0);
+            const state = info.lookup_value('state', null)?.deepUnpack();
+            const active = state === 1;
+            status.subtitle = active ? 'Active in GNOME Shell' : state === 3 ? 'GNOME Shell reports an error' : 'Installed; enable it through GNOME Extensions';
+            preview.setGlobalActive(active);
+        } catch {
+            status.subtitle = 'Unable to query GNOME Shell';
+        }
+    });
     const perf = new Adw.ComboRow({title: 'Performance mode', model: Gtk.StringList.new(['Power Saving', 'Balanced', 'High Performance'])});
     const modes = ['power-saving', 'balanced', 'high-performance'];
     perf.selected = modes.indexOf(settings.get_string('performance-mode'));
     perf.connect('notify::selected', () => settings.set_string('performance-mode', modes[perf.selected]));
     generalGroup.add(perf);
-    const help = new Adw.ActionRow({title: 'Multi-monitor and scaling', subtitle: 'Follows the GNOME stage across all connected monitors'});
-    generalGroup.add(help);
+    const monitors = new Adw.ComboRow({title: 'Monitor coverage', model: Gtk.StringList.new(['All monitors', 'Primary monitor only'])});
+    monitors.selected = settings.get_string('monitor-mode') === 'primary' ? 1 : 0;
+    monitors.connect('notify::selected', () => settings.set_string('monitor-mode', monitors.selected === 1 ? 'primary' : 'all'));
+    generalGroup.add(monitors);
+    generalGroup.add(new Adw.ActionRow({title: 'Start on login', subtitle: 'GNOME starts CursorFX whenever the extension is enabled'}));
     const shortcuts = group(general, Adw, 'Keyboard shortcuts', 'Use GNOME accelerator notation, for example Super+Shift+C. Leave empty to disable.');
     for (const [key, title] of [['toggle-all','Toggle all'],['toggle-circle','Toggle highlight'],['toggle-trail','Toggle trail'],['open-preferences','Open preferences']]) {
         const row = new Adw.EntryRow({title});
@@ -167,7 +189,9 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
     slider(cg, Adw, Gtk, settings, 'Duration', 'click-duration', 100, 1000, ' ms');
     slider(cg, Adw, Gtk, settings, 'Radius', 'click-radius', 10, 100, ' px');
     slider(cg, Adw, Gtk, settings, 'Opacity', 'click-opacity', 10, 100, '%');
-    cg.add(new Adw.ActionRow({title: 'Button colors', subtitle: 'Left: green  ·  Middle: yellow  ·  Right: blue'}));
+    addColorControls(cg, 'left-click-color', ['#32CD32','#00BFFF','#FFD700','#FFFFFF'], settings, {Adw,Gtk,Gdk});
+    addColorControls(cg, 'middle-click-color', ['#FFD700','#32CD32','#00BFFF','#FFFFFF'], settings, {Adw,Gtk,Gdk});
+    addColorControls(cg, 'right-click-color', ['#00BFFF','#32CD32','#FFD700','#FFFFFF'], settings, {Adw,Gtk,Gdk});
 
     const presets = page(window, Adw, 'Presets', 'view-grid-symbolic');
     const builtins = group(presets, Adw, 'Built-in presets');
@@ -228,7 +252,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
             const file = dialog.open_finish(result);
             const [ok, bytes] = file.load_contents(null);
             if (!ok || bytes.length > 65536) throw new Error('File is too large');
-            apply(settings, validate(settings, JSON.parse(new TextDecoder().decode(bytes))));
+            apply(settings, validatePreset(settings, JSON.parse(new TextDecoder().decode(bytes))));
         } catch (error) { if (!error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) notice(window, Adw, 'Import failed', String(error)); }
     }));
     exportButton.connect('clicked', () => new Gtk.FileDialog().save(window, null, (dialog, result) => {

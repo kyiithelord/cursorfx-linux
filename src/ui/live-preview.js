@@ -2,6 +2,7 @@ import {render} from '../rendering/renderer.js';
 import {readConfig} from '../core/settings-manager.js';
 
 export function makePreview(Gtk, GLib, settings) {
+    let globalActive = false;
     const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 0});
     box.add_css_class('cursorfx-preview');
     const label = new Gtk.Label({label: '/* CursorFX Live Preview */\n\nconst cursor = new CursorFX();', xalign: 0});
@@ -31,12 +32,12 @@ export function makePreview(Gtk, GLib, settings) {
         });
     };
     area.set_draw_func((_area, ctx) => {
-        if (!settings.get_boolean('enabled'))
+        if (!(globalActive && settings.get_boolean('enabled')))
             render(ctx, state, readConfig(settings), Date.now());
     });
     const motion = new Gtk.EventControllerMotion();
     motion.connect('motion', (_controller, x, y) => {
-        if (settings.get_boolean('enabled'))
+        if (globalActive && settings.get_boolean('enabled'))
             return;
         const config = readConfig(settings);
         state.pointer = {x, y};
@@ -52,9 +53,10 @@ export function makePreview(Gtk, GLib, settings) {
     const click = new Gtk.GestureClick();
     click.set_button(0);
     click.connect('pressed', (gesture, count, x, y) => {
-        if (settings.get_boolean('enabled') || !settings.get_boolean('click-enabled'))
+        if ((globalActive && settings.get_boolean('enabled')) || !settings.get_boolean('click-enabled'))
             return;
-        const color = {1: '#32CD32', 2: '#FFD700', 3: '#00BFFF'}[gesture.get_current_button()];
+        const key = {1: 'left-click-color', 2: 'middle-click-color', 3: 'right-click-color'}[gesture.get_current_button()];
+        const color = key && settings.get_string(key);
         if (!color)
             return;
         state.ripples.push({x, y, time: Date.now(), color});
@@ -69,5 +71,5 @@ export function makePreview(Gtk, GLib, settings) {
         if (timer)
             GLib.Source.remove(timer);
     });
-    return {box, hint};
+    return {box, hint, setGlobalActive(active) { globalActive = active; draw(); }};
 }

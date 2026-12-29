@@ -3,6 +3,7 @@ import {AnimationEngine} from './animation-engine.js';
 import {PointerTracker} from './pointer-tracker.js';
 import {Overlay} from '../rendering/overlay.js';
 import {readConfig} from './settings-manager.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 export class CursorManager {
     constructor(settings) {
@@ -19,10 +20,13 @@ export class CursorManager {
             if (![1, 2, 3].includes(button))
                 return Clutter.EVENT_PROPAGATE;
             const [x, y] = event.get_coords();
-            const color = {1: '#32CD32', 2: '#FFD700', 3: '#00BFFF'}[button];
-            this._state.ripples.push({x, y, time: Date.now(), color});
+            if (!this._insideEnabledMonitor(x, y))
+                return Clutter.EVENT_PROPAGATE;
+            const color = {1: 'left-click-color', 2: 'middle-click-color', 3: 'right-click-color'};
+            const rippleColor = this._settings.get_string(color[button]);
+            this._state.ripples.push({x, y, time: Date.now(), color: rippleColor});
             if (this._settings.get_boolean('double-click-enabled') && button === this._lastButton && Date.now() - this._lastClick < 350)
-                this._state.ripples.push({x, y, time: Date.now() + 90, color});
+                this._state.ripples.push({x, y, time: Date.now() + 90, color: rippleColor});
             this._lastButton = button;
             this._lastClick = Date.now();
             this._engine.wake(this._interval());
@@ -63,6 +67,12 @@ export class CursorManager {
     _onMove(x, y) {
         if (!this._config.enabled)
             return;
+        if (!this._insideEnabledMonitor(x, y)) {
+            this._state.pointer = null;
+            this._state.points = [];
+            this._overlay.draw();
+            return;
+        }
         const previous = this._state.pointer;
         if (previous?.x === x && previous?.y === y)
             return;
@@ -82,6 +92,13 @@ export class CursorManager {
         this._state.points = this._state.points.filter(p => now - p.time < this._config.trailFade);
         this._state.ripples = this._state.ripples.filter(r => now - r.time < this._config.clickDuration);
         return this._state.points.length > 0 || this._state.ripples.length > 0;
+    }
+
+    _insideEnabledMonitor(x, y) {
+        if (this._config.monitorMode !== 'primary')
+            return true;
+        const monitor = Main.layoutManager.primaryMonitor;
+        return monitor && x >= monitor.x && x < monitor.x + monitor.width && y >= monitor.y && y < monitor.y + monitor.height;
     }
 
     destroy() {

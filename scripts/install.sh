@@ -28,9 +28,10 @@ fi
 mkdir -p "$DEST/schemas"
 cp "$ROOT_DIR/extension.js" "$ROOT_DIR/prefs.js" "$ROOT_DIR/metadata.json" "$ROOT_DIR/stylesheet.css" "$DEST/"
 cp -r "$ROOT_DIR/src" "$DEST/"
+cp -r "$ROOT_DIR/assets" "$DEST/"
 cp "$ROOT_DIR/schemas/"*.xml "$DEST/schemas/"
 glib-compile-schemas --strict "$DEST/schemas"
-if gnome-extensions enable "$UUID"; then
+if gnome-extensions info "$UUID" >/dev/null 2>&1 && gnome-extensions enable "$UUID"; then
     echo "CursorFX enabled. Open settings: gnome-extensions prefs $UUID"
 else
     echo "Installed at $DEST. Log out and back in, then run: gnome-extensions enable $UUID"

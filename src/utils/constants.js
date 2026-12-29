@@ -10,5 +10,6 @@ export const PRESETS = {
 export const CONFIG_KEYS = [
     'enabled', 'circle-enabled', 'circle-color', 'circle-radius', 'circle-thickness', 'circle-opacity', 'circle-glow',
     'trail-enabled', 'trail-color', 'trail-length', 'trail-thickness', 'trail-opacity', 'trail-fade', 'trail-smoothness',
-    'click-enabled', 'double-click-enabled', 'click-duration', 'click-radius', 'click-opacity', 'performance-mode',
+    'click-enabled', 'double-click-enabled', 'click-duration', 'click-radius', 'click-opacity',
+    'left-click-color', 'middle-click-color', 'right-click-color', 'performance-mode', 'monitor-mode',
 ];

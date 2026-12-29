@@ -20,7 +20,11 @@
     <key name="click-duration" type="i"><range min="100" max="1000"/><default>450</default></key>
     <key name="click-radius" type="i"><range min="10" max="100"/><default>48</default></key>
     <key name="click-opacity" type="i"><range min="10" max="100"/><default>100</default></key>
+    <key name="left-click-color" type="s"><default>'#32CD32'</default></key>
+    <key name="middle-click-color" type="s"><default>'#FFD700'</default></key>
+    <key name="right-click-color" type="s"><default>'#00BFFF'</default></key>
     <key name="performance-mode" type="s"><choices><choice value="power-saving"/><choice value="balanced"/><choice value="high-performance"/></choices><default>'balanced'</default></key>
+    <key name="monitor-mode" type="s"><choices><choice value="all"/><choice value="primary"/></choices><default>'all'</default></key>
     <key name="custom-presets" type="s"><default>'{}'</default></key>
     <key name="toggle-all" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;c']</default></key>
     <key name="toggle-circle" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;h']</default></key>

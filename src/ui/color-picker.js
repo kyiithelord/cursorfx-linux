@@ -1,7 +1,8 @@
 import {validHex} from '../utils/colors.js';
 
 export function addColorControls(group, key, swatches, settings, {Adw, Gtk, Gdk}) {
-    const row = new Adw.ActionRow({title: key === 'circle-color' ? 'Highlight color' : 'Trail color'});
+    const titles = {'circle-color': 'Highlight color', 'trail-color': 'Trail color', 'left-click-color': 'Left click color', 'middle-click-color': 'Middle click color', 'right-click-color': 'Right click color'};
+    const row = new Adw.ActionRow({title: titles[key] ?? key});
     const colors = new Gtk.Box({spacing: 7, valign: Gtk.Align.CENTER});
     for (const color of swatches) {
         const button = new Gtk.Button({label: '●', tooltip_text: color});

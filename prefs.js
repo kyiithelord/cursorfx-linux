@@ -8,6 +8,6 @@ import {buildPreferences} from './src/ui/preferences.js';
 
 export default class CursorFXPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
-        buildPreferences(window, this.getSettings(), {Adw, Gio, Gtk, Gdk, GLib});
+        buildPreferences(window, this.getSettings(), {Adw, Gio, Gtk, Gdk, GLib}, this.path);
     }
 }

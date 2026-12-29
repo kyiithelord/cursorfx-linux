@@ -18,5 +18,6 @@ export function readConfig(settings) {
         clickDuration: settings.get_int('click-duration'),
         clickRadius: settings.get_int('click-radius'),
         clickOpacity: settings.get_int('click-opacity'),
+        monitorMode: settings.get_string('monitor-mode'),
     };
 }
