@@ -4,6 +4,8 @@ CursorFX Linux is a local GNOME Shell 50 extension for a colored cursor outline 
 
 ![CursorFX icon](assets/icon.svg)
 
+![CursorFX running on GNOME 50: green cursor outline with a fading red movement trail](assets/cursorfx-live-test.png)
+
 ## Requirements
 
 - Ubuntu or another Linux distribution running GNOME Shell **50.x** on Wayland, x86_64
