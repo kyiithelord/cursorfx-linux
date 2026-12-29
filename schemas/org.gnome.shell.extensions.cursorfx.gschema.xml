@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.cursorfx" path="/org/gnome/shell/extensions/cursorfx/">
+    <key name="enabled" type="b"><default>true</default></key>
+    <key name="circle-enabled" type="b"><default>true</default></key>
+    <key name="circle-color" type="s"><default>'#32CD32'</default></key>
+    <key name="circle-radius" type="i"><range min="10" max="60"/><default>25</default></key>
+    <key name="circle-thickness" type="i"><range min="1" max="10"/><default>3</default></key>
+    <key name="circle-opacity" type="i"><range min="10" max="100"/><default>100</default></key>
+    <key name="circle-glow" type="b"><default>false</default></key>
+    <key name="trail-enabled" type="b"><default>true</default></key>
+    <key name="trail-color" type="s"><default>'#FF2222'</default></key>
+    <key name="trail-length" type="i"><range min="5" max="100"/><default>30</default></key>
+    <key name="trail-thickness" type="i"><range min="1" max="15"/><default>5</default></key>
+    <key name="trail-opacity" type="i"><range min="10" max="100"/><default>100</default></key>
+    <key name="trail-fade" type="i"><range min="100" max="2000"/><default>550</default></key>
+    <key name="trail-smoothness" type="i"><range min="1" max="10"/><default>5</default></key>
+    <key name="click-enabled" type="b"><default>false</default></key>
+    <key name="double-click-enabled" type="b"><default>false</default></key>
+    <key name="click-duration" type="i"><range min="100" max="1000"/><default>450</default></key>
+    <key name="click-radius" type="i"><range min="10" max="100"/><default>48</default></key>
+    <key name="click-opacity" type="i"><range min="10" max="100"/><default>100</default></key>
+    <key name="performance-mode" type="s"><choices><choice value="power-saving"/><choice value="balanced"/><choice value="high-performance"/></choices><default>'balanced'</default></key>
+    <key name="custom-presets" type="s"><default>'{}'</default></key>
+    <key name="toggle-all" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;c']</default></key>
+    <key name="toggle-circle" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;h']</default></key>
+    <key name="toggle-trail" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;t']</default></key>
+    <key name="open-preferences" type="as"><default>['&lt;Super&gt;&lt;Shift&gt;p']</default></key>
+  </schema>
+</schemalist>

@@ -1,0 +1,9 @@
+{
+  "uuid": "cursorfx@local",
+  "name": "CursorFX Linux",
+  "description": "Cursor highlight, movement trail and click ripples for GNOME Wayland",
+  "version": 1,
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.cursorfx",
+  "url": "https://github.com/your-org/cursorfx-linux"
+}
