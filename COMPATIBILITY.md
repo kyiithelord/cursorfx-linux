@@ -9,6 +9,7 @@ Target: Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Wayland, x86_64.
 - Local environment reports GNOME Shell 50.1 and Wayland.
 - GTK4 and Libadwaita GJS bindings load.
 - The installed GNOME Shell 50.1 `pointerWatcher.js` uses `global.get_pointer()`; the installed Shell typelib exposes that method. Its `addWatch()` callback supplies coordinates only when they change and pauses polling after user idle.
+- Ubuntu runs GNOME Shell with session mode `ubuntu` (derived from `user`). The renderer checks session capabilities so it runs there while remaining absent from lock and greeter modes.
 - All JavaScript files pass Node syntax checking.
 - GSettings schema passes strict compilation.
 - Shell scripts pass `bash -n`; metadata parses as JSON.
@@ -19,7 +20,7 @@ Target: Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Wayland, x86_64.
 
 ## Not yet verified in this session
 
-GNOME Shell does not discover an extension copied into the user directory until the next session. Its extension DBus interface advertises `ReloadExtension` but returns `UnknownMethod` for this call. Thus Shell loading, actual global drawing, pointer tracking over client windows, Quick Settings, shortcuts, lock/unlock, multi-monitor changes, fractional scaling, and repeated live enable/disable cycles still need a logout/login and hands-on validation. No screenshot, GIF, or benchmark is published without that live verification.
+GNOME Shell initially did not discover the extension until a new login. After login it reported CursorFX as `ACTIVE`, but the renderer did not start because the first implementation accepted only the literal `user` mode. Ubuntu uses `ubuntu`, a derived user mode. This is now fixed and deployed, but the running Shell caches the previously imported JavaScript, so another logout/login is required to verify actual global drawing. Pointer tracking over client windows, Quick Settings, shortcuts, lock/unlock, multi-monitor changes, fractional scaling, and repeated live enable/disable cycles still need hands-on validation. No screenshot, GIF, or benchmark is published without that live verification.
 
 The click ripple limitation for Wayland application windows is intrinsic to the stage event scope, as described in the README.
 

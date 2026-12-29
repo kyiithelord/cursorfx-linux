@@ -3,6 +3,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {CursorManager} from './src/core/cursor-manager.js';
+import {canRenderInSession} from './src/core/session.js';
 import {addQuickSettings} from './src/ui/quick-settings.js';
 
 export default class CursorFXExtension extends Extension {
@@ -34,8 +35,11 @@ export default class CursorFXExtension extends Extension {
     }
 
     _syncSession() {
-        if (Main.sessionMode.currentMode === 'user') {
-            this._manager ??= new CursorManager(this._settings);
+        if (canRenderInSession(Main.sessionMode)) {
+            if (!this._manager) {
+                this._manager = new CursorManager(this._settings);
+                console.info(`CursorFX: renderer started in ${Main.sessionMode.currentMode} session`);
+            }
         } else {
             this._manager?.destroy();
             this._manager = null;

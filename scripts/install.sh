@@ -37,7 +37,8 @@ cp -r "$ROOT_DIR/assets" "$DEST/"
 cp "$ROOT_DIR/schemas/"*.xml "$DEST/schemas/"
 glib-compile-schemas --strict "$DEST/schemas"
 if gnome-extensions info "$UUID" >/dev/null 2>&1 && gnome-extensions enable "$UUID"; then
-    echo "CursorFX enabled. Open settings: gnome-extensions prefs $UUID"
+    echo "CursorFX is enabled in GNOME settings. Log out and back in to load newly installed code."
+    echo "Then open settings: gnome-extensions prefs $UUID"
 else
     echo "Installed at $DEST. Log out and back in, then run: gnome-extensions enable $UUID"
 fi

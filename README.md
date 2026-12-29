@@ -20,7 +20,7 @@ cd cursorfx-linux
 ./scripts/install.sh
 ```
 
-On a new installation, GNOME Shell may require a **logout and login** before it discovers CursorFX. Then run:
+On GNOME Shell 50 Wayland, a new installation or code update requires a **full logout and login** before Shell discovers or reloads CursorFX. Opening a new terminal or running `gnome-extensions enable` again does not reload JavaScript already held in memory. Then run:
 
 ```bash
 gnome-extensions enable cursorfx@local
