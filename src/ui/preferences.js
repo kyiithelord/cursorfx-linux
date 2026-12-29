@@ -275,7 +275,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
 
     const about = page(window, Adw, 'About', 'help-about-symbolic');
     const ag = group(about, Adw, 'CursorFX Linux');
-    for (const [title, subtitle] of [['Version','1.0.0'],['License','MIT'],['GNOME Shell','50'],['Repository','https://github.com/your-org/cursorfx-linux'],['Privacy','Offline; movement history remains in memory']])
+    for (const [title, subtitle] of [['Version','1.0.0'],['License','MIT'],['GNOME Shell','50'],['Repository','https://github.com/kyiithelord/cursorfx-linux'],['Privacy','Offline; movement history remains in memory']])
         ag.add(new Adw.ActionRow({title, subtitle}));
     const reset = group(about, Adw, 'Reset');
     const resetRow = new Adw.ActionRow({title: 'Reset all settings'});

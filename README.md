@@ -15,7 +15,7 @@ The extension is specifically targeted at GNOME Shell 50.1. GNOME Shell extensio
 ## Install
 
 ```bash
-git clone <repository-url>
+git clone git@github.com:kyiithelord/cursorfx-linux.git
 cd cursorfx-linux
 ./scripts/install.sh
 ```
