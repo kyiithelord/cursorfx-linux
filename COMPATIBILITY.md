@@ -1,0 +1,33 @@
+# Compatibility and test report
+
+Date: 2026-12-29
+
+Target: Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Wayland, x86_64.
+
+## Verified here
+
+- Local environment reports GNOME Shell 50.1 and Wayland.
+- GTK4 and Libadwaita GJS bindings load.
+- All JavaScript files pass Node syntax checking.
+- GSettings schema passes strict compilation.
+- Shell scripts pass `bash -n`; metadata parses as JSON.
+- Renderer unit tests pass for color parsing, visible effects, and expiry.
+- The actual GTK4/Libadwaita preferences window opened and closed on this desktop in a GJS smoke test after a GNOME 50 GTK CSS API adjustment.
+- Both release archives were generated.
+
+## Not yet verified in this session
+
+GNOME Shell does not discover an extension copied into the user directory until the next session. Its extension DBus interface advertises `ReloadExtension` but returns `UnknownMethod` for this call. Thus Shell loading, actual global drawing, pointer tracking over client windows, Quick Settings, shortcuts, lock/unlock, multi-monitor changes, fractional scaling, and repeated live enable/disable cycles still need a logout/login and hands-on validation. No screenshot, GIF, or benchmark is published without that live verification.
+
+The click ripple limitation for Wayland application windows is intrinsic to the stage event scope, as described in the README.
+
+## After login checklist
+
+1. Run `gnome-extensions enable cursorfx@local` and inspect `gnome-extensions info cursorfx@local` for state and errors.
+2. Move the pointer over Terminal, Firefox, and another native or XWayland app; check circle alignment and trail fade.
+3. Open preferences, change color and radius, and confirm immediate update and persistence across reopening.
+4. Toggle effects via shortcuts and Quick Settings. Test preset switching and custom JSON import/export.
+5. Test Shell UI clicks; confirm normal clicks still work. Application window clicks will not trigger ripples.
+6. Lock and unlock the screen, hot-plug a monitor, change scale, and repeat disable/enable while watching the journal for errors.
+
+Use `journalctl --user -b | grep -i cursorfx` for diagnostics.

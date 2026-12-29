@@ -45,6 +45,8 @@ export function render(ctx, state, config, now, scale = 1) {
     }
     if (config.clickEnabled) {
         for (const ripple of state.ripples) {
+            if (now < ripple.time)
+                continue;
             const progress = Math.min(1, (now - ripple.time) / config.clickDuration);
             const [r, g, b] = parseHex(ripple.color);
             ctx.setSourceRGBA(r, g, b, (1 - progress) * config.clickOpacity / 100);

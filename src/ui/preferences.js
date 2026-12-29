@@ -93,12 +93,13 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
     window.set_title('CursorFX Linux');
     window.set_default_size(880, 760);
     const css = new Gtk.CssProvider();
-    css.load_from_data(`
+    const cssText = `
       .cursorfx-preview { background: #242424; border: 1px solid #393939; border-radius: 16px; padding: 20px; }
       .cursorfx-code { color: #9cdcfe; font-family: monospace; font-size: 14px; }
       .cursorfx-hint { color: #a0a0a0; font-size: 12px; }
       .cursorfx-swatch { min-width: 26px; }
-    `);
+    `;
+    css.load_from_data(cssText, cssText.length);
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
     const style = Adw.StyleManager.get_default();
     style.color_scheme = Adw.ColorScheme.FORCE_DARK;
@@ -119,7 +120,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
     generalGroup.add(perf);
     const help = new Adw.ActionRow({title: 'Multi-monitor and scaling', subtitle: 'Follows the GNOME stage across all connected monitors'});
     generalGroup.add(help);
-    const shortcuts = group(general, Adw, 'Keyboard shortcuts', 'Use GNOME accelerator notation, for example <Super><Shift>c. Leave empty to disable.');
+    const shortcuts = group(general, Adw, 'Keyboard shortcuts', 'Use GNOME accelerator notation, for example Super+Shift+C. Leave empty to disable.');
     for (const [key, title] of [['toggle-all','Toggle all'],['toggle-circle','Toggle highlight'],['toggle-trail','Toggle trail'],['open-preferences','Open preferences']]) {
         const row = new Adw.EntryRow({title});
         row.text = settings.get_strv(key)[0] ?? '';
@@ -130,7 +131,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
                 notice(window, Adw, 'Shortcut conflict', 'This shortcut is already assigned to another CursorFX action.');
                 return;
             }
-            if (text && Gtk.accelerator_parse(text)[0] === 0) {
+            if (text && !Gtk.accelerator_parse(text)[0]) {
                 notice(window, Adw, 'Invalid shortcut', 'Enter a valid GNOME accelerator.');
                 return;
             }
@@ -234,7 +235,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}) {
         try {
             const file = dialog.save_finish(result);
             const data = JSON.stringify({format: 'cursorfx-preset-v1', settings: current(settings)}, null, 2);
-            file.replace_contents(data, null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+            file.replace_contents(new TextEncoder().encode(data), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
         } catch (error) { if (!error.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) notice(window, Adw, 'Export failed', String(error)); }
     }));
 

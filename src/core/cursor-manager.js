@@ -28,7 +28,8 @@ export class CursorManager {
             this._engine.wake(this._interval());
             return Clutter.EVENT_PROPAGATE;
         });
-        this._startWatch();
+        if (this._config.enabled)
+            this._startWatch();
         this._watchInterval = this._interval();
     }
 
@@ -44,8 +45,12 @@ export class CursorManager {
     _onSettings() {
         const interval = this._interval();
         this._config = readConfig(this._settings);
-        if (interval !== this._watchInterval)
+        if (this._config.enabled && (!this._tracker || interval !== this._watchInterval))
             this._startWatch();
+        if (!this._config.enabled) {
+            this._tracker?.destroy();
+            this._tracker = null;
+        }
         this._watchInterval = interval;
         if (!this._config.enabled) {
             this._state.pointer = null;
@@ -80,7 +85,7 @@ export class CursorManager {
     }
 
     destroy() {
-        this._tracker.destroy();
+        this._tracker?.destroy();
         this._engine.destroy();
         this._settings.disconnect(this._settingsId);
         global.stage.disconnect(this._eventId);

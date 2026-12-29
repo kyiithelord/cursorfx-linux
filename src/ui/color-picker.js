@@ -9,7 +9,8 @@ export function addColorControls(group, key, swatches, settings, {Adw, Gtk, Gdk}
         button.add_css_class('cursorfx-swatch');
         button.set_css_classes(['flat', 'cursorfx-swatch']);
         const provider = new Gtk.CssProvider();
-        provider.load_from_data(`button { color: ${color}; font-size: 24px; padding: 0 3px; }`);
+        const rule = `button { color: ${color}; font-size: 24px; padding: 0 3px; }`;
+        provider.load_from_data(rule, rule.length);
         button.get_style_context().add_provider(provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         button.connect('clicked', () => settings.set_string(key, color));
         colors.append(button);
