@@ -4,7 +4,29 @@ CursorFX Linux is a local GNOME Shell 50 extension for a colored cursor outline 
 
 ![CursorFX icon](assets/icon.svg)
 
-![CursorFX running on GNOME 50: green cursor outline with a fading red movement trail](assets/cursorfx-live-test.png)
+## Screenshots
+
+Preferences window (current size and dark color scheme):
+
+### General
+
+![CursorFX preferences, General page: desktop effects and keyboard shortcuts](assets/prefs-general.png)
+
+### Cursor Highlight
+
+![CursorFX preferences, Cursor Highlight page: circle color, radius, thickness, and opacity](assets/prefs-cursor-highlight.png)
+
+### Mouse Trail
+
+![CursorFX preferences, Mouse Trail page: trail color, length, thickness, fade, and smoothness](assets/prefs-mouse-trail.png)
+
+### Click Effects
+
+![CursorFX preferences, Click Effects page: ripple colors per mouse button](assets/prefs-click-effects.png)
+
+### Presets
+
+![CursorFX preferences, Presets page: built-in and custom presets](assets/prefs-presets.png)
 
 ## Requirements
 
