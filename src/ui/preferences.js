@@ -98,6 +98,7 @@ function validPresetName(name) {
 export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, extensionPath = '.') {
     window.set_title('CursorFX Linux');
     window.set_default_size(880, 760);
+    window.search_enabled = true;
     const css = new Gtk.CssProvider();
     const cssText = `
       window { background: #121212; }
@@ -171,7 +172,7 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
     const hg = group(highlight, Adw, 'Circle');
     toggle(hg, Adw, Gio, settings, 'Show circle', 'circle-enabled');
     addColorControls(hg, 'circle-color', ['#32CD32','#00BFFF','#FFD700','#FFFFFF'], settings, {Adw,Gtk,Gdk});
-    slider(hg, Adw, Gtk, settings, 'Radius', 'circle-radius', 10, 60, ' px');
+    slider(hg, Adw, Gtk, settings, 'Circle radius', 'circle-radius', 10, 60, ' px');
     slider(hg, Adw, Gtk, settings, 'Border thickness', 'circle-thickness', 1, 10, ' px');
     slider(hg, Adw, Gtk, settings, 'Opacity', 'circle-opacity', 10, 100, '%');
     toggle(hg, Adw, Gio, settings, 'Soft glow', 'circle-glow');
@@ -188,10 +189,15 @@ export function buildPreferences(window, settings, {Adw, Gio, Gtk, Gdk, GLib}, e
 
     const clicks = page(window, Adw, 'Click Effects', 'input-mouse-symbolic');
     const cg = group(clicks, Adw, 'Ripples', 'Click effects appear where GNOME Shell receives the event.');
+    const circleLink = new Adw.ActionRow({title: 'Looking for the cursor circle?', subtitle: 'Circle size and color are in Cursor Highlight.'});
+    const circleButton = new Gtk.Button({label: 'Open circle settings', valign: Gtk.Align.CENTER});
+    circleButton.connect('clicked', () => window.set_visible_page(highlight));
+    circleLink.add_suffix(circleButton);
+    cg.add(circleLink);
     toggle(cg, Adw, Gio, settings, 'Show click ripples', 'click-enabled');
     toggle(cg, Adw, Gio, settings, 'Double-click ripple', 'double-click-enabled');
     slider(cg, Adw, Gtk, settings, 'Duration', 'click-duration', 100, 1000, ' ms');
-    slider(cg, Adw, Gtk, settings, 'Radius', 'click-radius', 10, 100, ' px');
+    slider(cg, Adw, Gtk, settings, 'Ripple radius', 'click-radius', 10, 100, ' px');
     slider(cg, Adw, Gtk, settings, 'Opacity', 'click-opacity', 10, 100, '%');
     addColorControls(cg, 'left-click-color', ['#32CD32','#00BFFF','#FFD700','#FFFFFF'], settings, {Adw,Gtk,Gdk});
     addColorControls(cg, 'middle-click-color', ['#FFD700','#32CD32','#00BFFF','#FFFFFF'], settings, {Adw,Gtk,Gdk});

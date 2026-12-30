@@ -63,6 +63,22 @@ Six built-in presets are available in the Presets page and Quick Settings. Custo
 
 Performance modes set pointer sampling and animation intervals to approximately 30, 60, or 120 updates per second. Actual frame rate depends on Shell scheduling and hardware. No performance benchmark is claimed.
 
+## Turn effects off or back on
+
+To hide the current circle and trail immediately while keeping CursorFX installed:
+
+```bash
+gnome-extensions disable cursorfx@local
+```
+
+To show the effects again:
+
+```bash
+gnome-extensions enable cursorfx@local
+```
+
+You can also use the **Enable CursorFX** switch on the General preferences page or the default **Super+Shift+C** shortcut. To hide only one effect, turn off **Show circle** on Cursor Highlight or **Show trail** on Mouse Trail.
+
 ## Click effect limitation
 
 GNOME Shell's stage receives mouse button events over its own UI, but Wayland clients receive clicks on their own windows directly. CursorFX therefore shows click ripples on Shell surfaces and in its local preferences preview when global effects are disabled. It cannot show click ripples for **every click inside arbitrary application windows** using the available GNOME Shell 50 extension APIs without invasive input interception. Pointer outline and trail do work over application windows.
@@ -89,9 +105,15 @@ If the extension is missing immediately after installation, log out and back in,
 
 ## Uninstall
 
+Run these commands from the CursorFX project directory to remove the extension completely:
+
 ```bash
 ./scripts/uninstall.sh
-# Also erase configuration:
+```
+
+To remove the extension and reset its saved settings:
+
+```bash
 ./scripts/uninstall.sh --reset-settings
 ```
 
